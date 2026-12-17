@@ -20,7 +20,7 @@ machine from `master.json`, so it's always the same one for this repo.
 - `curl` installed
 - Port 8081 free
 
-## Try it
+## Try it!
 
 1. Create an empty repo on GitHub, for example `my-org/hello-example`, then push this folder:
    ```bash
