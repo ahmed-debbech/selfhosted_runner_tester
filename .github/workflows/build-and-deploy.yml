@@ -1,0 +1,38 @@
+name: build-and-deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # allow manual runs from the Actions tab
+
+# Never run two deploys at the same time.
+concurrency:
+  group: deploy-hello
+  cancel-in-progress: false
+
+jobs:
+  # One job only: the runner setup starts one ephemeral runner per push.
+  build-and-deploy:
+    runs-on: [self-hosted]
+    env:
+      IMAGE: hello:${{ github.sha }}
+      PORT: 8081 # host port; 8080 is used by the slave
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --build-arg VERSION="${GITHUB_SHA::7}" -t "$IMAGE" -t hello:latest .
+
+      - name: Deploy
+        run: |
+          docker rm -f hello 2>/dev/null || true
+          docker run -d --name hello --restart unless-stopped -p "$PORT:8080" "$IMAGE"
+
+      - name: Check it answers
+        run: curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "http://localhost:$PORT/"
+
+      - name: Remove old images
+        run: |
+          docker images hello --format '{{.Tag}}' \
+            | grep -v -e latest -e "$GITHUB_SHA" \
+            | xargs -r -I{} docker rmi "hello:{}" || true

@@ -1,0 +1,46 @@
+# hello-example
+
+A tiny Go web server, a Dockerfile and a GitHub Actions workflow, used to test
+the self-hosted runner setup in the parent folder.
+
+On every push to `master`, the workflow runs on a self-hosted runner and:
+
+1. builds the Docker image `hello:<commit sha>`
+2. replaces the running `hello` container with the new one, on port **8081**
+3. checks that `http://localhost:8081/` answers
+4. removes older `hello` images
+
+The container runs on the slave machine that ran the job. The master picks that
+machine from `master.json`, so it's always the same one for this repo.
+
+## Prerequisites on the slave machine
+
+- Docker installed, and the slave's user (`ci`) allowed to use it:
+  `sudo usermod -aG docker ci && sudo systemctl restart ci-slave`
+- `curl` installed
+- Port 8081 free
+
+## Try it
+
+1. Create an empty repo on GitHub, for example `my-org/hello-example`, then push this folder:
+   ```bash
+   git add -A && git commit -m "hello example"
+   git remote add origin git@github.com:my-org/hello-example.git
+   git push -u origin master
+   ```
+2. On the GitHub repo, add the webhook (Worker URL, `application/json`, your
+   secret, push events), as described in the parent README.
+3. Make sure the slave's GitHub token can access this repo, and add the repo to
+   `slaves` in `master.json` (or rely on the `"*"` fallback).
+4. Push a change and open `http://<slave-ip>:8081/`:
+   ```
+   hello from abc1234
+   ```
+
+## Run locally
+
+```bash
+docker build --build-arg VERSION=local -t hello .
+docker run --rm -p 8081:8080 hello
+curl localhost:8081    # hello from local
+```
