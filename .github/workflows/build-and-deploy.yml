@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   # One job only: the runner setup starts one ephemeral runner per push.
+  # No `container:` here: this job drives the host's Docker (build + deploy).
+  # The only thing it needs on the host is Docker; Go and curl come from images.
   build-and-deploy:
     runs-on: [self-hosted]
     env:
@@ -20,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build image
+      - name: Test and build image # go vet + go test run inside the golang image
         run: docker build --build-arg VERSION="${GITHUB_SHA::7}" -t "$IMAGE" -t hello:latest .
 
       - name: Deploy
@@ -29,7 +31,9 @@ jobs:
           docker run -d --name hello --restart unless-stopped -p "$PORT:8080" "$IMAGE"
 
       - name: Check it answers
-        run: curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "http://localhost:$PORT/"
+        run: >
+          docker run --rm --network host curlimages/curl
+          -fsS --retry 10 --retry-connrefused --retry-delay 1 "http://localhost:$PORT/"
 
       - name: Remove old images
         run: |

@@ -8,11 +8,14 @@ import (
 	"os"
 )
 
-func main() {
-	version := os.Getenv("VERSION")
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+func helloHandler(version string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "hello from %s\n", version)
-	})
+	}
+}
+
+func main() {
+	http.HandleFunc("/", helloHandler(os.Getenv("VERSION")))
 	log.Println("listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }

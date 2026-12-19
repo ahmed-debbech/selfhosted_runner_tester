@@ -5,7 +5,7 @@ the self-hosted runner setup in the parent folder.
 
 On every push to `master`, the workflow runs on a self-hosted runner and:
 
-1. builds the Docker image `hello:<commit sha>`
+1. runs `go vet` and `go test`, and builds the Docker image `hello:<commit sha>`
 2. replaces the running `hello` container with the new one, on port **8081**
 3. checks that `http://localhost:8081/` answers
 4. removes older `hello` images
@@ -15,10 +15,16 @@ machine from `master.json`, so it's always the same one for this repo.
 
 ## Prerequisites on the slave machine
 
-- Docker installed, and the slave's user (`ci`) allowed to use it:
-  `sudo usermod -aG docker ci && sudo systemctl restart ci-slave`
-- `curl` installed
+- Docker, with the slave's user (`ci`) in the `docker` group
 - Port 8081 free
+
+Nothing else: Go comes from the `golang` image during `docker build`, and the
+final check uses the `curlimages/curl` image.
+
+The job has no `container:` on purpose: it builds and deploys with the host's
+Docker, which a `container:` job can't reach without extra setup. Jobs that
+don't need Docker should use `container:` with `options: --user 1001` (see the
+parent README).
 
 ## Try it!
 
