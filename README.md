@@ -1,9 +1,9 @@
 # hello-example
 
 A tiny Go web server, a Dockerfile and a GitHub Actions workflow, used to test
-the self-hosted runner setup in the parent folder.
+the [runners_on_demand](https://github.com/ahmed-debbech/runners_on_demand) setup in the parent folder.
 
-On every push to `master`, the workflow runs on a self-hosted runner and:
+on every push to `master`, the workflow runs on a self-hosted runner and:
 
 1. runs `go vet` and `go test`, and builds the Docker image `hello:<commit sha>`
 2. replaces the running `hello` container with the new one, on port **8081**
@@ -11,7 +11,7 @@ On every push to `master`, the workflow runs on a self-hosted runner and:
 4. removes older `hello` images
 
 The container runs on the slave machine that ran the job. The master picks that
-machine from `master.json`, so it's always the same one for this repo.
+machine from `ci-master.json`, so it's always the same one for this repo.
 
 ## Prerequisites on the slave machine
 
@@ -37,7 +37,7 @@ parent README).
 2. On the GitHub repo, add the webhook (Worker URL, `application/json`, your
    secret, push events), as described in the parent README.
 3. Make sure the slave's GitHub token can access this repo, and add the repo to
-   `slaves` in `master.json` (or rely on the `"*"` fallback).
+   `slaves` in `ci-master.json` (or rely on the `"*"` fallback).
 4. Push a change and open `http://<slave-ip>:8081/`:
    ```
    hello from abc1234
