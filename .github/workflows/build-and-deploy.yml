@@ -40,3 +40,5 @@ jobs:
           docker images hello --format '{{.Tag}}' \
             | grep -v -e latest -e "$GITHUB_SHA" \
             | xargs -r -I{} docker rmi "hello:{}" || true
+          mkdir /home/ci/hello
+          cp Dockerfile /home/ci/hello/Dockerfile
